@@ -1,0 +1,108 @@
+name: drupal-ha
+
+x-drupal-common: &drupal-common
+  image: drupal-ha-app:local
+  build:
+    context: ./docker/drupal
+  restart: unless-stopped
+  environment:
+    MYSQL_DATABASE: ${MYSQL_DATABASE:?Required}
+    MYSQL_USER: ${MYSQL_USER:?Required}
+    MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Required}
+  depends_on:
+    mysql:
+      condition: service_healthy
+  volumes:
+    - drupal-sites:/opt/drupal/web/sites
+  networks:
+    - application
+    - database
+  mem_limit: 768m
+  cpus: 1.5
+  healthcheck:
+    test:
+      - CMD
+      - php
+      - -r
+      - "exit(@file_get_contents('http://127.0.0.1/healthz.php') === false ? 1 : 0);"
+    interval: 20s
+    timeout: 10s
+    retries: 5
+    start_period: 30s
+
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:?Required}
+      MYSQL_USER: ${MYSQL_USER:?Required}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Required}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Required}
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks:
+      - database
+    mem_limit: 1g
+    cpus: 2
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - 'MYSQL_PWD="$$MYSQL_PASSWORD" mysql -h 127.0.0.1 -u "$$MYSQL_USER" "$$MYSQL_DATABASE" -e "SELECT 1" >/dev/null 2>&1'
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 60s
+
+  drupal-1:
+    <<: *drupal-common
+    hostname: drupal-1
+
+  drupal-2:
+    <<: *drupal-common
+    hostname: drupal-2
+    profiles:
+      - ha
+
+  nginx:
+    image: nginx:1.30.4-alpine
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${DRUPAL_PORT:-8088}:80"
+    volumes:
+      - ./docker/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      drupal-1:
+        condition: service_healthy
+    networks:
+      - edge
+      - application
+    mem_limit: 128m
+    cpus: 0.5
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - -q
+        - -O
+        - /dev/null
+        - http://127.0.0.1/nginx-health
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+networks:
+  edge:
+    driver: bridge
+
+  application:
+    driver: bridge
+    internal: true
+
+  database:
+    driver: bridge
+    internal: true
+
+volumes:
+  mysql-data:
+  drupal-sites:
