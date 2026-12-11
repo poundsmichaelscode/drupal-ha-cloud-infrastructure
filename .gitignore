@@ -1,0 +1,57 @@
+# Operating system
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+secrets/
+*.pem
+*.key
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+crash.log
+
+# Ansible
+*.retry
+ansible.log
+
+# Kubernetes
+kubeconfig
+kubeconfig.yaml
+*-secret.local.yaml
+
+# Database backups
+backups/*
+!backups/.gitkeep
+*.sql
+*.sql.gz
+
+# Logs
+*.log
+logs/
+
+# Temporary files
+tmp/
+.cache/
+
+# Coverage
+.coverage
+coverage/
