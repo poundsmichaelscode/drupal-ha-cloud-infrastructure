@@ -87,3 +87,15 @@ See [HA test results](docs/high-availability.md) and
 Run the automated validation:
 
     bash scripts/test-ha.sh
+
+## Terraform Infrastructure
+
+The infrastructure networking layer is defined using
+Terraform and reusable Docker networking modules.
+
+Terraform manages edge, application and database
+networks. Docker Compose consumes these networks
+as external resources.
+
+See [Terraform documentation](docs/terraform.md)
+for provisioning and integration instructions.
