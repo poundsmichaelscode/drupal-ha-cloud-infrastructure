@@ -1,0 +1,54 @@
+---
+- name: Verify required tools
+  ansible.builtin.command:
+    argv:
+      - "{{ item }}"
+      - --version
+  loop:
+    - docker
+    - terraform
+    - git
+  changed_when: false
+
+- name: Verify Docker daemon
+  ansible.builtin.command:
+    argv:
+      - docker
+      - info
+  changed_when: false
+
+- name: Verify Docker Compose
+  ansible.builtin.command:
+    argv:
+      - docker
+      - compose
+      - version
+  changed_when: false
+
+- name: Check environment file
+  ansible.builtin.stat:
+    path: "{{ project_root }}/.env"
+  register: env_file
+
+- name: Require local environment configuration
+  ansible.builtin.assert:
+    that:
+      - env_file.stat.exists
+    fail_msg: "Create and configure .env before deployment."
+
+- name: Validate Docker Compose configuration
+  ansible.builtin.command:
+    cmd: docker compose --profile ha config --quiet
+    chdir: "{{ project_root }}"
+  changed_when: false
+  no_log: true
+
+- name: Discover Docker context
+  ansible.builtin.command:
+    cmd: docker context inspect
+  register: docker_context
+  changed_when: false
+
+- name: Set Docker endpoint
+  ansible.builtin.set_fact:
+    docker_host: "{{ (docker_context.stdout | from_json | first).Endpoints.docker.Host }}"

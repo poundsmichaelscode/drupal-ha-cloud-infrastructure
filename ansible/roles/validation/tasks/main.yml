@@ -1,0 +1,43 @@
+---
+- name: Verify Nginx health endpoint
+  ansible.builtin.uri:
+    url: "{{ drupal_url }}/nginx-health"
+    status_code: 200
+    use_proxy: false
+  register: nginx_health
+  until: nginx_health.status | default(0) == 200
+  retries: 15
+  delay: 3
+
+- name: Verify application and database connectivity
+  ansible.builtin.uri:
+    url: "{{ drupal_url }}/healthz.php"
+    status_code: 200
+    return_content: true
+    use_proxy: false
+  register: application_health
+  until: application_health.status | default(0) == 200
+  retries: 15
+  delay: 3
+
+- name: Assert healthy application
+  ansible.builtin.assert:
+    that:
+      - application_health.json.status == "healthy"
+      - application_health.json.database == "connected"
+      - application_health.json.instance in ["drupal-1", "drupal-2"]
+
+- name: Verify installed Drupal website
+  ansible.builtin.uri:
+    url: "{{ drupal_url }}/"
+    status_code: 200
+    follow_redirects: none
+    use_proxy: false
+  when: require_installed_site | bool
+
+- name: Display deployment status
+  ansible.builtin.debug:
+    msg:
+      - "Infrastructure deployment successful."
+      - "Drupal URL: {{ drupal_url }}"
+      - "Database connection verified."
