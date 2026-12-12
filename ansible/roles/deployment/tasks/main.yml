@@ -1,0 +1,47 @@
+---
+- name: Check existing Drupal image
+  ansible.builtin.command:
+    cmd: docker image inspect drupal-ha-app:local
+  register: drupal_image
+  failed_when: false
+  changed_when: false
+
+- name: Build Drupal application image
+  ansible.builtin.command:
+    cmd: docker compose build drupal-1
+    chdir: "{{ project_root }}"
+  when: drupal_image.rc != 0 or (rebuild_image | bool)
+  changed_when: true
+
+- name: Record running containers before deployment
+  ansible.builtin.command:
+    cmd: docker compose --profile ha ps -q
+    chdir: "{{ project_root }}"
+  register: containers_before
+  changed_when: false
+
+- name: Deploy application infrastructure
+  ansible.builtin.command:
+    cmd: docker compose --profile ha up -d --no-build --wait --wait-timeout 180
+    chdir: "{{ project_root }}"
+  changed_when: false
+
+- name: Record running containers after deployment
+  ansible.builtin.command:
+    cmd: docker compose --profile ha ps -q
+    chdir: "{{ project_root }}"
+  register: containers_after
+  changed_when: false
+
+- name: Report container deployment changes
+  ansible.builtin.debug:
+    msg: "Application containers are running."
+  changed_when: >
+    (containers_before.stdout_lines | sort) !=
+    (containers_after.stdout_lines | sort)
+
+- name: Verify Nginx configuration
+  ansible.builtin.command:
+    cmd: docker compose exec -T nginx nginx -t
+    chdir: "{{ project_root }}"
+  changed_when: false

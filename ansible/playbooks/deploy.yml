@@ -1,0 +1,16 @@
+---
+- name: Deploy Drupal HA Infrastructure
+  hosts: localhost
+  gather_facts: false
+
+  vars:
+    project_root: "{{ playbook_dir }}/../.."
+    drupal_url: "http://localhost:8088"
+    rebuild_image: false
+    require_installed_site: true
+
+  roles:
+    - preflight
+    - terraform
+    - deployment
+    - validation

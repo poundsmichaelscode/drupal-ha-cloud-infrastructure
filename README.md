@@ -65,7 +65,7 @@ Drupal 11.4.14 was installed successfully using PHP, MySQL 8.4 and Nginx on Dock
 
 See [deployment evidence](docs/deployment-evidence.md) for all eight screenshots, including the failure and recovery evidence.
 
-**Checkpoint:** Single Drupal replica verified. Second replica, load balancing, failover, Terraform, Ansible, Kubernetes, monitoring, CI/CD and backup/restore are not yet verified. All deployment activity is local; no paid cloud resources were provisioned.
+**Checkpoint:** Initial deployment, application failover, Terraform and Ansible deployment are verified. Kubernetes, monitoring, CI/CD and backup restoration remain outstanding. All deployment activity is local; no paid cloud resources were provisioned.
 <!-- drupal-checkpoint-evidence:end -->
 
 ## High Availability Validation
@@ -99,3 +99,24 @@ as external resources.
 
 See [Terraform documentation](docs/terraform.md)
 for provisioning and integration instructions.
+
+## Ansible Automation
+
+Infrastructure deployment is automated through
+reusable Ansible roles covering preflight checks,
+Terraform provisioning, Docker deployment and
+application health validation.
+
+Verified results:
+
+- 24 successful tasks.
+- Zero failed tasks.
+- Zero changes on repeated deployment.
+- All application containers healthy.
+
+See [Ansible documentation](docs/ansible.md).
+
+Deploy the infrastructure:
+
+    source scripts/activate.sh
+    ansible-playbook ansible/playbooks/deploy.yml

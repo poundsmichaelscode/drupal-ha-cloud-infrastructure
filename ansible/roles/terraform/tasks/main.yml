@@ -1,0 +1,43 @@
+---
+- name: Manage Terraform infrastructure
+  environment:
+    TF_VAR_docker_host: "{{ docker_host }}"
+    TF_IN_AUTOMATION: "true"
+  block:
+    - name: Initialize Terraform
+      ansible.builtin.command:
+        cmd: terraform init -input=false
+        chdir: "{{ project_root }}/terraform"
+      changed_when: false
+
+    - name: Validate Terraform configuration
+      ansible.builtin.command:
+        cmd: terraform validate
+        chdir: "{{ project_root }}/terraform"
+      changed_when: false
+
+    - name: Generate infrastructure plan
+      ansible.builtin.command:
+        cmd: terraform plan -input=false -detailed-exitcode -out=ansible.tfplan
+        chdir: "{{ project_root }}/terraform"
+      register: terraform_plan
+      changed_when: false
+      failed_when: terraform_plan.rc not in [0, 2]
+
+    - name: Apply required infrastructure changes
+      ansible.builtin.command:
+        cmd: terraform apply -input=false ansible.tfplan
+        chdir: "{{ project_root }}/terraform"
+      when: terraform_plan.rc == 2
+      changed_when: true
+
+    - name: Read Terraform network outputs
+      ansible.builtin.command:
+        cmd: terraform output -json network_names
+        chdir: "{{ project_root }}/terraform"
+      register: network_output
+      changed_when: false
+
+    - name: Display provisioned networks
+      ansible.builtin.debug:
+        msg: "{{ network_output.stdout | from_json }}"
