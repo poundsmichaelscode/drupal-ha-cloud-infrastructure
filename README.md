@@ -67,3 +67,23 @@ See [deployment evidence](docs/deployment-evidence.md) for all eight screenshots
 
 **Checkpoint:** Single Drupal replica verified. Second replica, load balancing, failover, Terraform, Ansible, Kubernetes, monitoring, CI/CD and backup/restore are not yet verified. All deployment activity is local; no paid cloud resources were provisioned.
 <!-- drupal-checkpoint-evidence:end -->
+
+## High Availability Validation
+
+Verified on 12 December 2026.
+
+- Two healthy Drupal replicas.
+- 50/50 round-robin request distribution.
+- Matching shared configuration checksums.
+- Failover and recovery demonstrated for both replicas.
+- Automated HA test suite passed.
+
+One failed or unexpected probe was recorded during
+each 15-probe failover observation.
+
+See [HA test results](docs/high-availability.md) and
+[infrastructure architecture](docs/architecture/overview.md).
+
+Run the automated validation:
+
+    bash scripts/test-ha.sh

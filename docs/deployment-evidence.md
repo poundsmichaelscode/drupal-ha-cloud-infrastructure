@@ -1,7 +1,7 @@
 # Local Drupal deployment evidence
 
-**Date:** 11 December 2026  
-**Project:** Drupal HA Cloud Infrastructure  
+**Date:** 11 December 2026
+**Project:** Drupal HA Cloud Infrastructure
 **Environment:** Local Docker Compose on macOS (Intel), no public cloud resources.
 
 ## Verification summary

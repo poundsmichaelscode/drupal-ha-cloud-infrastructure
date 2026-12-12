@@ -24,4 +24,3 @@ logs:
 health:
 	curl -fsS http://localhost:8088/healthz.php
 	echo
-
